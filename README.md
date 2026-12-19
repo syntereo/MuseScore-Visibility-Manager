@@ -84,6 +84,9 @@ Plugin with all staves showing and playing
 ![Visibility Manager screenshot](docs/images/bass_part.png)
 A preset for showing only the bass part but allowing all staves to play
 
+![Visibility Manager screenshot](docs/images/eyes.png)
+Toggling the eyes for part/staff visibility and playback
+
 ---
 
 ## License
