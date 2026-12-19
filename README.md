@@ -1,5 +1,8 @@
 # Visibility Manager (`v6.12-beta`) for MuseScore Studio 4.7.7+
 
+Beta testers requested.
+Only test on scores that can be changed.
+
 Save, manage, reorder, import, and restore per-score **Part** and **Staff** visibility presets in **MuseScore Studio 4.7.7+** with **Mixer playback state synchronization**, **truth-table status badges**, **non-destructive pre-muted note preservation**, and a **Live Object Inspector**.
 
 Development done with Google Gemini and GitHub CoPilot
