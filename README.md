@@ -68,6 +68,8 @@ An optional non-destructive test runner (**`Visibility_TestSuite_v1_6.qml` `v1.6
 Enabled plugins in MuseScore Studio manage plugins..
 
 ![Visibility Manager screenshot](docs/images/test_suite_run.png)
+A sample successful test suite run
+
 ---
 
 ## License
