@@ -1,7 +1,6 @@
 # Visibility Manager (`v6.12-beta`) for MuseScore Studio 4.7.7+
 
-Beta testers requested.
-Make a backup copy of your score before testing.
+## Beta testers requested. Make a backup copy of your score before testing.
 
 Purpose: 
 * Part viewing and part playback are an important part of score management.
