@@ -3,7 +3,11 @@
 Beta testers requested.
 Only test on scores that can be changed.
 
-Purpose: Part viewing and part playback are an important part of score management. Being able to solo a part/staff without touching the mixer, being able to view a part or parts while hearing all the parts, or some combination of the two.
+Purpose: 
+* Part viewing and part playback are an important part of score management.
+* Being able to solo a part/staff without touching the mixer, being able to view a part or parts while hearing all the parts, or some combination of the two.
+* In larger scores this can become cumbersome as one must touch the visibility icons (eyes) for instruments and staves. Moving from one setup to another requires retouching the eyes.
+* This plugin allows the user to create a "preset" that stores the setup - which parts/staves are in view, and which parts are played.
 
 Save, manage, reorder, import, and restore per-score **Part** and **Staff** visibility presets in **MuseScore Studio 4.7.7+** with **Mixer playback state synchronization**, **truth-table status badges**, **non-destructive pre-muted note preservation**, and a **Live Object Inspector**.
 
