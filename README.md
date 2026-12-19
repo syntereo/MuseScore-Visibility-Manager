@@ -1,0 +1,66 @@
+# Visibility Manager (`v6.12-beta`) for MuseScore Studio 4.7.7+
+
+Save, manage, reorder, import, and restore per-score **Part** and **Staff** visibility presets in **MuseScore Studio 4.7.7+** with **Mixer playback state synchronization**, **truth-table status badges**, **non-destructive pre-muted note preservation**, and a **Live Object Inspector**.
+
+---
+
+## Key Features
+
+### 1. Per-Score Named Visibility Presets
+* Save unlimited visibility snapshots per score (for example: *Full Score*, *Strings Only*, *Choir + Piano*, *Playback Only*).
+* Presets are stored as human-readable JSON files inside `Plugins/VisibilityPresets/<ScoreName>_visibility.json`.
+* **Transactional Save Safety:** Save, update, delete, reorder, and import operations write to disk *first* (`writePresetsToFile(candidateList)`) and commit changes to memory only after `FileIO.write()` succeeds—preventing UI/disk desynchronization if a write fails.
+* **Resilient Instrument Matching:** Saved presets match Parts by `longName` and `partName` first (falling back to `partIndex`), so adding, deleting, or reordering instruments does not break existing presets.
+
+### 2. Predictable 3-State Visibility & Playback Truth Table
+Every Part and Staff row displays an explicit parentheses tag showing both its visual state and audio playback state:
+
+| Mode | Part State & Badge | Staff State & Badge | Visual Result | Audio Result |
+| :--- | :--- | :--- | :--- | :--- |
+| **Show + Play** | Visible `(P=v, play)` | Visible `(S=v, play)` | Shown on page | Audible in Mixer |
+| **Hide + Play** (*Playback Only*) | Visible `(P=v, play)` | Hidden `(S=h, play)` | Hidden from page | Audible in Mixer (ghost track) |
+| **Hide + No Play** | Hidden `(P=h, no play)` | Hidden `(S=h, no play)` | Hidden from page | Silenced (`note.play = false`) |
+
+### 3. Non-Destructive Pre-Muted Note & Double-Hide Protection
+* **Preserves Pre-Muted Notes (`mutedNoteCache`):** Before hiding a Part, any chord, note, or grace note that was already set to `play = false` (such as muted cue notes or dead notes) is cached and restored to `play = false` when the Part is shown again.
+* **Double-Hide Protection (`hiddenTracks`):** Hiding an already-hidden Part a second time does not overwrite `mutedNoteCache`, ensuring active notes still unmute properly when shown later.
+* **Persistent Engine-ID Score Switch Detection (`getScoreIdentityKey()`):** Uses MuseScore 4's persistent C++ Engine ID (`curScore.eid` / `firstMeasure.eid`) so mid-session measure or instrument edits on the *same* score preserve your active mute cache, while switching to a *different* score tab (even one with the exact same `"Untitled"` name and structure) cleanly resets `mutedNoteCache` and `hiddenTracks`. Clicking **Reload List** on the same score preserves active mute caches.
+
+### 4. Multi-Staff Mapping & Fast Single-Pass Batching
+* **Accurate Multi-Staff Mapping:** Slices staves via `Math.floor(p.startTrack / 4) .. Math.floor(p.endTrack / 4)` so multi-staff instruments (Piano, Harp, Organ) align cleanly without shifting subsequent instruments.
+* **Fast 30+ Staff Performance:** **Show All**, **Hide All**, **Playback Only**, and **Load Selected** batch mutations into minimal transactions with live `[Progress] Beginning / Running / Finished` timing logs.
+
+### 5. Live Object Inspector & Score Diagnostics
+* **Score Overview (Nothing Selected):** Press `Esc` in the score and click **Inspect Selected** to view total Parts, Staves, Segments, Score Items, loaded Preset count, and JSON file size.
+* **Indented Object Hierarchy (Element Selected):** Select any note, rest, or marking and click **Inspect Selected** to view an indented tree of `Selected Element`, `Parent Staff`, `Staff[X] Items`, `Parent Part`, `Instrument`, and `Channel` properties (with a `120,000`-character auto-trim guardrail).
+
+---
+
+## Installation
+
+1. Copy **`Visibility_v6_12_beta.qml`** into your MuseScore 4 `Plugins` directory:
+   * **Windows:** `C:\Users\<YourName>\Documents\MuseScore4\Plugins\`
+   * **macOS:** `~/Documents/MuseScore4/Plugins/`
+   * **Linux:** `~/Documents/MuseScore4/Plugins/`
+2. Inside that `Plugins` folder, create a subfolder named **`VisibilityPresets`**.
+3. Open MuseScore Studio, go to **Plugins > Manage Plugins**, enable **Visibility Manager (v6.12-beta)**, and launch it from **Plugins > Visibility Manager (v6.12-beta)**.
+
+---
+
+## Companion Automated Test Suite (`Visibility_TestSuite_v1_6.qml` `v1.6`)
+
+An optional non-destructive test runner (**`Visibility_TestSuite_v1_6.qml` `v1.6`**) is included for verification and bug reporting:
+* **Suite 1 (Unit, Truth-Table & Score-Identity Lifecycle):** Verifies filename sanitization, multi-staff track slicing, truth-table tags, `eid`-based identity differentiation across same-name/same-structure scores, mid-session edit cache preservation, and score-switch cache clearing.
+* **Suite 2 (Real `FileIO` Rollback & Round-Trip):** Verifies failed `FileIO.write()` calls leave in-memory presets untouched, then validates JSON write/read round-trips.
+* **Suite 3 (Live Score Truth Table & Double-Hide Preservation):** Tests all three truth-table states (`v/v`, `v/h`, `h/h`) and multi-note double-hide preservation on Part #1, then restores `Part.show`, `Staff.visible`, `playbackVoice1..4`, and every note's original `play` flag. Displays an amber `SKIPPED` banner if run without an open score and saves a structured report to `VisibilityPresets/Test_Visibility_results.json`.
+
+---
+
+## Changelog (`v6.12-beta`)
+* **Persistent Engine ID (`eid`) Score Identity (`getScoreIdentityKey()`):** Prevents 1.5s timer false-positives and mid-session edit cache wipes while resetting stale mute caches when switching to another score tab with matching metadata.
+* **Single-Source-of-Truth `root.version` & Idempotent `initPlugin()`:** Binds title, header badge, and startup logs to `root.version` and guards initialization across both `onRun` and `Component.onCompleted`.
+* **Companion Test Suite `v1.6`:** Syncs `buildScoreIdentityKey()` with `getScoreIdentityKey()`, tests same-name/same-structure `eid` score switches and mid-session edits, and fixes the trailing underscore expectation in `sanitizeFilename`.
+
+## License
+
+Visibility Manager is distributed under the GNU General Public License, version 3.0. See [LICENSE](LICENSE).

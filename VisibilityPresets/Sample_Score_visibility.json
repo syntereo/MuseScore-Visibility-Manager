@@ -1,0 +1,151 @@
+{
+  "schemaVersion": 2,
+  "scoreName": "Sample_Score",
+  "updatedAt": "2026-12-15 15:13:56",
+  "presets": [
+    {
+      "name": "All",
+      "updatedAt": "2026-12-15 15:13:56",
+      "parts": [
+        {
+          "partIndex": 0,
+          "partName": "Alto Saxophone",
+          "longName": "Alto Saxophone",
+          "isVisible": true,
+          "startStaff": 0,
+          "endStaff": 1,
+          "instruments": [
+            {
+              "instrumentIndex": 0,
+              "name": "Alto Saxophone",
+              "longName": "Alto Saxophone",
+              "staves": [
+                {
+                  "globalStaffIndex": 0,
+                  "localStaffIndex": 0,
+                  "clefLabel": "Treble Clef",
+                  "isVisible": true
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "partIndex": 1,
+          "partName": "Trombone",
+          "longName": "Trombone",
+          "isVisible": true,
+          "startStaff": 1,
+          "endStaff": 2,
+          "instruments": [
+            {
+              "instrumentIndex": 0,
+              "name": "Trombone",
+              "longName": "Trombone",
+              "staves": [
+                {
+                  "globalStaffIndex": 1,
+                  "localStaffIndex": 0,
+                  "clefLabel": "Bass Clef",
+                  "isVisible": true
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "partIndex": 2,
+          "partName": "Tuba",
+          "longName": "Tuba",
+          "isVisible": true,
+          "startStaff": 2,
+          "endStaff": 3,
+          "instruments": [
+            {
+              "instrumentIndex": 0,
+              "name": "Tuba",
+              "longName": "Tuba",
+              "staves": [
+                {
+                  "globalStaffIndex": 2,
+                  "localStaffIndex": 0,
+                  "clefLabel": "Bass Clef",
+                  "isVisible": true
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "partIndex": 3,
+          "partName": "Triangle",
+          "longName": "Triangle",
+          "isVisible": true,
+          "startStaff": 3,
+          "endStaff": 4,
+          "instruments": [
+            {
+              "instrumentIndex": 0,
+              "name": "Triangle",
+              "longName": "Triangle",
+              "staves": [
+                {
+                  "globalStaffIndex": 3,
+                  "localStaffIndex": 0,
+                  "clefLabel": "Treble Clef",
+                  "isVisible": true
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "partIndex": 4,
+          "partName": "Violins",
+          "longName": "Violins",
+          "isVisible": true,
+          "startStaff": 4,
+          "endStaff": 5,
+          "instruments": [
+            {
+              "instrumentIndex": 0,
+              "name": "Violins",
+              "longName": "Violins",
+              "staves": [
+                {
+                  "globalStaffIndex": 4,
+                  "localStaffIndex": 0,
+                  "clefLabel": "Treble Clef",
+                  "isVisible": true
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "partIndex": 5,
+          "partName": "Contrabasses",
+          "longName": "Contrabasses",
+          "isVisible": true,
+          "startStaff": 5,
+          "endStaff": 6,
+          "instruments": [
+            {
+              "instrumentIndex": 0,
+              "name": "Contrabasses",
+              "longName": "Contrabasses",
+              "staves": [
+                {
+                  "globalStaffIndex": 5,
+                  "localStaffIndex": 0,
+                  "clefLabel": "Bass Clef",
+                  "isVisible": true
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
