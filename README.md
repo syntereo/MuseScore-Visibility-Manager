@@ -61,8 +61,12 @@ An optional non-destructive test runner (**`Visibility_TestSuite_v1_6.qml` `v1.6
 * **Single-Source-of-Truth `root.version` & Idempotent `initPlugin()`:** Binds title, header badge, and startup logs to `root.version` and guards initialization across both `onRun` and `Component.onCompleted`.
 * **Companion Test Suite `v1.6`:** Syncs `buildScoreIdentityKey()` with `getScoreIdentityKey()`, tests same-name/same-structure `eid` score switches and mid-session edits, and fixes the trailing underscore expectation in `sanitizeFilename`.
 
+---
+## Images
 ![Visibility Manager screenshot](docs/images/enabled.png)
 
+![Visibility Manager screenshot](docs/images/test_suite_run.png)
+---
 
 ## License
 
