@@ -76,6 +76,9 @@ A sample successful test suite run
 ![Visibility Manager screenshot](docs/images/all_preset.png)
 Plugin with all staves showing and playing
 
+![Visibility Manager screenshot](docs/images/bass_part.png)
+A preset for showing only the bass part but allowing all staves to play
+
 ---
 
 ## License
