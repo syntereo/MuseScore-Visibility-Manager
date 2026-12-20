@@ -3,7 +3,8 @@
 ## Beta testers requested. Make a backup copy of your score before testing.
 More beta testing please before we release the plugin to the musescore.org community.
 
-## Found a problem or have feedback? Please [open an issue]([url](https://github.com/syntereo/MuseScore-Visibility-Manager/issues)) and include your MuseScore version and steps to reproduce the finding.
+## Found a problem or have feedback? Please open and issue and include your MuseScore version and steps to reproduce the finding.
+https://github.com/syntereo/MuseScore-Visibility-Manager/issues
 
 Purpose: 
 * Part viewing and part playback are an important part of score management.
