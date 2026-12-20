@@ -88,6 +88,10 @@ A preset for showing only the bass part but allowing all staves to play
 ![Visibility Manager screenshot](docs/images/eyes.png)
 Toggling the eyes for part/staff visibility and playback
 
+
+![Visibility Manager screenshot](docs/images/Inspect_Selected_Bass_Note.png)
+Selecting the first note of the bass line and then clicking "Inspect Selected" for the Live Object Inspector TextArea.
+
 ---
 
 ## License
