@@ -9,7 +9,7 @@ Found a problem or have feedback? [Open an issue](https://github.com/syntereo/Mu
 # Why three plugins?
 * Visibility_v6_12_beta.qml is the actual Visibility Manager plugin
 * Visibility_TestSuite_v1_6.qml helps to test the Visibility Manager plugin against it's specifications
-* Visibility_DevLauncher_v2.qml is for development purposes and may help to debug edits of the Visibility Manager plugin. Note that it is not included in the zip file.
+* Visibility_DevLauncher_v2.qml is for development purposes and may help to debug edits of the Visibility Manager plugin. Note that it is not included in the zip file. With edits this may help debug other plugins.
 
 # Purpose: 
 * Part viewing and part playback are an important part of score management.
