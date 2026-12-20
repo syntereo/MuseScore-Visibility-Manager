@@ -14,6 +14,8 @@ Found a problem or have feedback? [Open an issue](https://github.com/syntereo/Mu
 
 Save, manage, reorder, import, and restore per-score **Part** and **Staff** visibility presets in **MuseScore Studio 4.7.7+** with **Mixer playback state synchronization**, **truth-table status badges**, **non-destructive pre-muted note preservation**, and a **Live Object Inspector**.
 
+Note that operations like "Show All" and "Hide All" on large scores may take several seconds. The interface may look like the plugin is froze. Wait please.
+
 Development done with Google Gemini and GitHub CoPilot
 ---
 
