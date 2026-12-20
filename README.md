@@ -1,10 +1,10 @@
 # Visibility Manager (`v6.12-beta`) for MuseScore Studio 4.7.7+
 
-## Beta testers requested. Make a backup copy of your score before testing.
-More beta testing please before we release the plugin to the musescore.org community.
+## Beta testing
 
-## Found a problem or have feedback? Please open and issue and include your MuseScore version and steps to reproduce the finding.
-https://github.com/syntereo/MuseScore-Visibility-Manager/issues
+Please test on a **copy** of your score. We’d appreciate more testing before submitting the plugin to the MuseScore community.
+
+Found a problem or have feedback? [Open an issue](https://github.com/syntereo/MuseScore-Visibility-Manager/issues) with your MuseScore version, steps to reproduce, and what you expected versus what happened.
 
 # Purpose: 
 * Part viewing and part playback are an important part of score management.
