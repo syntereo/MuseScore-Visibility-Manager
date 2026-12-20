@@ -6,7 +6,7 @@ More beta testing please before we release the plugin to the musescore.org commu
 ## Found a problem or have feedback? Please open and issue and include your MuseScore version and steps to reproduce the finding.
 https://github.com/syntereo/MuseScore-Visibility-Manager/issues
 
-Purpose: 
+# Purpose: 
 * Part viewing and part playback are an important part of score management.
 * Being able to solo a part/staff without touching the mixer, being able to view a part or parts while hearing all the parts, or some combination of the two.
 * In larger scores this can become cumbersome as one must touch the visibility icons (eyes) for instruments and staves. Moving from one setup to another requires retouching the eyes.
