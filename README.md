@@ -3,6 +3,8 @@
 ## Beta testers requested. Make a backup copy of your score before testing.
 More beta testing please before we release the plugin to the musescore.org community.
 
+## Found a problem or have feedback? Please [open an issue]([url](https://github.com/syntereo/MuseScore-Visibility-Manager/issues)) and include your MuseScore version and steps to reproduce the finding.
+
 Purpose: 
 * Part viewing and part playback are an important part of score management.
 * Being able to solo a part/staff without touching the mixer, being able to view a part or parts while hearing all the parts, or some combination of the two.
