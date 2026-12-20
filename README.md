@@ -2,7 +2,7 @@
 
 ## Beta testing
 
-Please test on a **copy** of your score. We’d appreciate more testing before submitting the plugin to the MuseScore community.
+Please test on a **copy** of your score. We’d appreciate more beta testing before submitting a fully verified version to the MuseScore community.
 
 Found a problem or have feedback? [Open an issue](https://github.com/syntereo/MuseScore-Visibility-Manager/issues) with your MuseScore version, steps to reproduce, and what you expected versus what happened.
 
