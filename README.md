@@ -75,7 +75,7 @@ An optional non-destructive test runner (**`Visibility_TestSuite_v1_6.qml` `v1.6
 ## Images
 ![Visibility Manager screenshot](docs/images/enabled.png)
 *All three plugins Enabled in MuseScore Studio manage plugins.. 
-You may only need the Visibility Manager to use its features. Visibility Manager v6.12-beta
+You will only need the Visibility Manager to use its features. Visibility Manager v6.12-beta
 If you are a beta tester you may find the other two helpful *
 
 ![Visibility Manager screenshot](docs/images/test_suite_run.png)
