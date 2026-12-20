@@ -90,9 +90,11 @@ Toggling the eyes for part/staff visibility and playback
 
 
 ![Visibility Manager screenshot](docs/images/Inspect_Selected_Bass_Note.png)
-Selecting the first note of the bass line and then clicking "Inspect Selected" for the Live Object Inspector TextArea. This is currently set to show the first 120k characters. See the "appendToInspector(msg)" function in the qml.
+
+*Selecting the first note of the bass line and then clicking "Inspect Selected" for the Live Object Inspector TextArea. This is currently set to show the first 120k characters. See the "appendToInspector(msg)" function in the qml.*
 
 ![Visibility Manager screenshot](docs/images/nothing_selected.png)
+
 *Nothing selected returns the basic score part/staff list.*
 
 ---
