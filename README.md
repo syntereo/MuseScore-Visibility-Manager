@@ -76,6 +76,10 @@ An optional non-destructive test runner (**`Visibility_TestSuite_v1_6.qml` `v1.6
 
 ---
 
+## Companion development plugin (`Visibility_DevLauncher_v2.qml` `v2`)
+Also optional tool to launch the Visibility Manager plugin - or any musescore qml plugin file. Edit this file as needed.
+
+---
 ## Changelog (`v6.12-beta`)
 * **Persistent Engine ID (`eid`) Score Identity (`getScoreIdentityKey()`):** Prevents 1.5s timer false-positives and mid-session edit cache wipes while resetting stale mute caches when switching to another score tab with matching metadata.
 * **Single-Source-of-Truth `root.version` & Idempotent `initPlugin()`:** Binds title, header badge, and startup logs to `root.version` and guards initialization across both `onRun` and `Component.onCompleted`.
