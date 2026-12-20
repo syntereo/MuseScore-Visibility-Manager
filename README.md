@@ -76,29 +76,29 @@ An optional non-destructive test runner (**`Visibility_TestSuite_v1_6.qml` `v1.6
 
 ---
 ## Images
-![Visibility Manager screenshot](docs/images/enabled.png)
+![Visibility Manager screenshot and associated plugins for beta testers](docs/images/enabled.png)
 * *All three plugins Enabled in MuseScore Studio manage plugins*
 * You will only need the Visibility Manager to use its features. Visibility Manager v6.12-beta
 * If you are a beta tester you may find the other two helpful
 
-![Visibility Manager screenshot](docs/images/test_suite_run.png)
+![Visibility Manager screenshot of sample test suite run](docs/images/test_suite_run.png)
 * *A sample successful test suite run*
 
-![Visibility Manager screenshot](docs/images/all_preset.png)
+![Visibility Manager screenshot preset to show and play all parts/staves](docs/images/all_preset.png)
 * *Plugin with all staves showing and playing*
 
-![Visibility Manager screenshot](docs/images/bass_part.png)
+![Visibility Manager screenshot to play all parts but only show the bass part/staff](docs/images/bass_part.png)
 * *A preset for showing only the bass part but allowing all staves to play*
 
-![Visibility Manager screenshot](docs/images/eyes.png)
+![Visibility Manager screenshot of the "Layout" eyes for controlling visibility and playback](docs/images/eyes.png)
 * *Toggling the eyes for part/staff visibility and playback*
 
 
-![Visibility Manager screenshot](docs/images/Inspect_Selected_Bass_Note.png)
+![Visibility Manager screenshot showing inspector dump of selected bass note](docs/images/Inspect_Selected_Bass_Note.png)
 * *Selecting the first note of the bass line and then clicking "Inspect Selected" for the Live Object Inspector TextArea.*
 * *This is currently set to show the first 120k characters. See the "appendToInspector(msg)" function in the qml.*
 
-![Visibility Manager screenshot](docs/images/nothing_selected.png)
+![Visibility Manager screenshot showing inspector dump of "nothing selected"](docs/images/nothing_selected.png)
 * *Nothing selected returns the basic score part/staff list.*
 
 ---
