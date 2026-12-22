@@ -153,7 +153,7 @@ MuseScore {
 
         if (!curScore || !partObj) return
         curScore.startCmd()
-        try { partObj.show = !!partShouldShow } catch (e1) { logInspectorError("syncPartAndStaves.part", e1) } finally { curScore.endCmd() }
+        try { curScore.setPartVisible(partObj, !!partShouldShow) } catch (e1) { logInspectorError("syncPartAndStaves.part", e1) } finally { curScore.endCmd() }
 
         curScore.startCmd()
         try {
@@ -342,7 +342,7 @@ MuseScore {
             appendToInspector("[Progress] Running " + shortTitle + " (" + partCount + " parts, " + totalStaves + " staves)...")
 
             curScore.startCmd()
-            try { for (var pIdx = 0; pIdx < partCount; pIdx++) { if (parts[pIdx]) parts[pIdx].show = partState } }
+            try { for (var pIdx = 0; pIdx < partCount; pIdx++) { if (parts[pIdx]) curScore.setPartVisible(parts[pIdx], partState) } }
             catch (e1) { logInspectorError("executeAllVisibilityBatch.parts", e1) } finally { curScore.endCmd() }
 
             curScore.startCmd()
@@ -511,7 +511,7 @@ MuseScore {
             }
 
             curScore.startCmd()
-            try { for (var pKey in partTargetShow) { if (curParts[Number(pKey)]) curParts[Number(pKey)].show = partTargetShow[pKey] } }
+            try { for (var pKey in partTargetShow) { if (curParts[Number(pKey)]) curScore.setPartVisible(curParts[Number(pKey)], partTargetShow[pKey]) } }
             catch (e1) { logInspectorError("executeSelectedPresetBatch.parts", e1) } finally { curScore.endCmd() }
 
             curScore.startCmd()
