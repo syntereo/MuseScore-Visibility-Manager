@@ -1,5 +1,5 @@
 // MuseScore Studio 4.7.7 Plugin: Visibility Manager (v6.12-beta)
-// Golden Rules: 1.Root=MuseScore dialog 1080x1080; 2.Imports=MuseScore 3.0,FileIO 3.0,QtQuick 2.15,Controls 2.15,Layouts 1.15,Window 2.15 ONLY;
+// Golden Rules: 1.Root=MuseScore dialog 1080x1080; 2.Imports=MuseScore 3.0,FileIO 3.0,QtQuick 2.15,Controls 2.15,Layouts 1.15,Window 2.15,VisibilityCore.js;
 // 1. Root MuseScore title: must be a static string literal without + expressions so MS 4's plugin scanner parses it cleanly.
 // 3.DarkToolTip=Popup (no focusPolicy/maximumWidth); 4.Separate startCmd/endCmd per layer, NO doLayout();
 // 5.Log all catches via logInspectorError; 6.Map staves via floor(startTrack/4)..floor(endTrack/4);
@@ -12,6 +12,7 @@ import QtQuick 2.15
 import QtQuick.Controls 2.15
 import QtQuick.Layouts 1.15
 import QtQuick.Window 2.15
+import "VisibilityCore.js" as VisibilityCore
 
 MuseScore {
     id: root
@@ -89,15 +90,12 @@ MuseScore {
     }
 
     function sanitizeFilename(rawName) {
-        var s = String(rawName || "Untitled_Score").trim().replace(/[\\\/:\*\?"<>\|]/g, "_").replace(/\s+/g, "_")
-        return s.length === 0 ? "Untitled_Score" : s
+        return VisibilityCore.sanitizeFilename(rawName)
     }
 
     function getScoreBaseName() {
-        if (!curScore) return "No_Score"
         try {
-            if (curScore.scoreName && String(curScore.scoreName).trim().length > 0) return sanitizeFilename(curScore.scoreName)
-            if (curScore.title && String(curScore.title).trim().length > 0) return sanitizeFilename(curScore.title)
+            return VisibilityCore.getScoreBaseName(curScore)
         } catch (e) { logInspectorError("getScoreBaseName", e) }
         return "Untitled_Score"
     }
@@ -120,17 +118,13 @@ MuseScore {
     }
 
     function getPartStaffSlice(p, partIdx, totalStaves) {
-        if (!p) return { startS: 0, endS: 0 }
         try {
-            var rawStartTrk = Number(p.startTrack), rawEndTrk = Number(p.endTrack)
-            if (!isNaN(rawStartTrk) && !isNaN(rawEndTrk) && rawEndTrk > rawStartTrk) {
-                var sFromTrk = Math.floor(rawStartTrk / 4)
-                var eFromTrk = Math.min(Math.floor(rawEndTrk / 4), totalStaves)
-                if (eFromTrk > sFromTrk) return { startS: sFromTrk, endS: eFromTrk }
-            }
-        } catch (e) { logInspectorError("getPartStaffSlice", e) }
-        var startS = Math.min(partIdx, Math.max(0, totalStaves - 1))
-        return { startS: startS, endS: Math.min(startS + 1, totalStaves) }
+            return VisibilityCore.getPartStaffSlice(p, partIdx, totalStaves)
+        } catch (e) {
+            logInspectorError("getPartStaffSlice", e)
+            var fallbackStart = Math.min(partIdx, Math.max(0, totalStaves - 1))
+            return { startS: fallbackStart, endS: Math.min(fallbackStart + 1, totalStaves) }
+        }
     }
 
     function detectClefLabelForStaff(globalStaffIdx, instName, localIdx, staffCount) {
@@ -147,131 +141,12 @@ MuseScore {
         return "Treble Clef"
     }
 
-    function formatPartStateTag(partShow) { return partShow ? "(P=v, play)" : "(P=h, no play)" }
-    function formatStaffStateTag(partShow, staffVis) { return !partShow ? "(S=h, no play)" : (staffVis ? "(S=v, play)" : "(S=h, play)") }
+    function formatPartStateTag(partShow) { return VisibilityCore.formatPartStateTag(partShow) }
+    function formatStaffStateTag(partShow, staffVis) { return VisibilityCore.formatStaffStateTag(partShow, staffVis) }
 
     // Preserves pre-muted notes/graceNotes in root.mutedNoteCache when hiding, and restores them when showing
-        function applyTrackMapPlayState(trackPlayMap) {
-        if (!curScore) return
-        var totalStaves = getCollectionLength(curScore.staves)
-        var totalTracks = totalStaves * 4
-        var seg = curScore.firstSegment()
-        while (seg) {
-            var tick = seg.tick
-            for (var trk = 0; trk < totalTracks; trk++) {
-                if (trackPlayMap[trk] === undefined) continue
-                var shouldPlay = !!trackPlayMap[trk]
-                var el = seg.elementAt(trk)
-                if (!el) continue
-                var alreadyHiddenByPlugin = !!root.hiddenTracks[trk]
-
-                if (!shouldPlay) {
-                    // Only snapshot pre-existing muted notes if this track wasn't ALREADY hidden by the plugin
-                    if (!alreadyHiddenByPlugin) {
-                        if (el.play === false) root.mutedNoteCache[tick + ":" + trk + ":el"] = true
-                        if (el.notes) {
-                            var nCount = getCollectionLength(el.notes)
-                            for (var n = 0; n < nCount; n++) {
-                                var nt = el.notes[n]
-                                if (nt && nt.play === false) root.mutedNoteCache[tick + ":" + trk + ":n" + n] = true
-                            }
-                        }
-                        if (el.graceNotes) {
-                            var gCount = getCollectionLength(el.graceNotes)
-                            for (var g = 0; g < gCount; g++) {
-                                var gc = el.graceNotes[g]
-                                if (gc) {
-                                    if (gc.play === false) root.mutedNoteCache[tick + ":" + trk + ":g" + g] = true
-                                    if (gc.notes) {
-                                        var gnCount = getCollectionLength(gc.notes)
-                                        for (var gn = 0; gn < gnCount; gn++) {
-                                            var gnt = gc.notes[gn]
-                                            if (gnt && gnt.play === false) root.mutedNoteCache[tick + ":" + trk + ":g" + g + ":n" + gn] = true
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-
-                    // Mute chord, notes, and grace notes
-                    if (el.play !== undefined) el.play = false
-                    if (el.notes) {
-                        var nMute = getCollectionLength(el.notes)
-                        for (var nm = 0; nm < nMute; nm++) {
-                            if (el.notes[nm]) el.notes[nm].play = false
-                        }
-                    }
-                    if (el.graceNotes) {
-                        var gMute = getCollectionLength(el.graceNotes)
-                        for (var gm = 0; gm < gMute; gm++) {
-                            var gcm = el.graceNotes[gm]
-                            if (gcm) {
-                                if (gcm.play !== undefined) gcm.play = false
-                                if (gcm.notes) {
-                                    var gnMute = getCollectionLength(gcm.notes)
-                                    for (var gnm = 0; gnm < gnMute; gnm++) {
-                                        if (gcm.notes[gnm]) gcm.notes[gnm].play = false
-                                    }
-                                }
-                            }
-                        }
-                    }
-                } else {
-                    // Restore play = true EXCEPT for notes intentionally muted prior to hiding
-                    if (el.play !== undefined) {
-                        el.play = !root.mutedNoteCache[tick + ":" + trk + ":el"]
-                        delete root.mutedNoteCache[tick + ":" + trk + ":el"]
-                    }
-                    if (el.notes) {
-                        var nCount2 = getCollectionLength(el.notes)
-                        for (var n2 = 0; n2 < nCount2; n2++) {
-                            var nt2 = el.notes[n2]
-                            if (nt2) {
-                                var nKey = tick + ":" + trk + ":n" + n2
-                                nt2.play = !root.mutedNoteCache[nKey]
-                                delete root.mutedNoteCache[nKey]
-                            }
-                        }
-                    }
-                    if (el.graceNotes) {
-                        var gCount2 = getCollectionLength(el.graceNotes)
-                        for (var g2 = 0; g2 < gCount2; g2++) {
-                            var gc2 = el.graceNotes[g2]
-                            if (gc2) {
-                                var gKey = tick + ":" + trk + ":g" + g2
-                                if (gc2.play !== undefined) {
-                                    gc2.play = !root.mutedNoteCache[gKey]
-                                    delete root.mutedNoteCache[gKey]
-                                }
-                                if (gc2.notes) {
-                                    var gnCount2 = getCollectionLength(gc2.notes)
-                                    for (var gn2 = 0; gn2 < gnCount2; gn2++) {
-                                        var gnt2 = gc2.notes[gn2]
-                                        if (gnt2) {
-                                            var gnKey = tick + ":" + trk + ":g" + g2 + ":n" + gn2
-                                            gnt2.play = !root.mutedNoteCache[gnKey]
-                                            delete root.mutedNoteCache[gnKey]
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-                    seg = seg.next
-        }
-
-        // Update plugin-hidden track registry after full segment walk completes
-        for (var trkKey in trackPlayMap) {
-            if (trackPlayMap[trkKey] === undefined) continue
-            if (!trackPlayMap[trkKey]) {
-                root.hiddenTracks[trkKey] = true
-            } else {
-                delete root.hiddenTracks[trkKey]
-            }
-        }
+    function applyTrackMapPlayState(trackPlayMap) {
+        return VisibilityCore.applyTrackMapPlayState(curScore, trackPlayMap, root.mutedNoteCache, root.hiddenTracks)
     }
 
     function syncPartAndStaves(partObj, staffIndices, partShouldShow, staffVisibleMap) {
@@ -363,31 +238,7 @@ MuseScore {
     function getScoreIdentityKey() {
         if (!curScore) return "no_score"
         try {
-            // Prefer MuseScore 4's persistent C++ Engine ID (eid) on Score, firstMeasure, or firstSegment
-            if (curScore.eid !== undefined && curScore.eid !== null && String(curScore.eid).length > 0) {
-                return "eid:" + String(curScore.eid)
-            }
-            if (curScore.firstMeasure && curScore.firstMeasure.eid !== undefined && String(curScore.firstMeasure.eid).length > 0) {
-                return "meid:" + String(curScore.firstMeasure.eid)
-            }
-            var firstSeg = curScore.firstSegment ? curScore.firstSegment() : null
-            if (firstSeg && firstSeg.eid !== undefined && String(firstSeg.eid).length > 0) {
-                return "seid:" + String(firstSeg.eid)
-            }
-
-            // Fallback metadata + part track-range fingerprint
-            var parts = curScore.parts
-            var staves = curScore.staves
-            var pLen = getCollectionLength(parts)
-            var sLen = getCollectionLength(staves)
-            var mCount = (curScore.nmeasures !== undefined) ? Number(curScore.nmeasures) : 0
-            var partSpecs = []
-            for (var i = 0; i < pLen; i++) {
-                var p = parts[i]
-                if (p) partSpecs.push(String(p.partName || "") + ":" + String(p.startTrack || 0) + "-" + String(p.endTrack || 0))
-            }
-            return getScoreBaseName() + "|" + String(curScore.title || "") +
-                   "|M:" + mCount + "|P:" + pLen + "|S:" + sLen + "|" + partSpecs.join(",")
+            return VisibilityCore.buildScoreIdentityKey(curScore)
         } catch (e) {
             logInspectorError("getScoreIdentityKey", e)
             return getScoreBaseName()
