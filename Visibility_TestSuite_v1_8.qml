@@ -474,7 +474,6 @@ MuseScore {
                 for (var verifyStaffIdx = 0; verifyStaffIdx < origStaffStates.length; verifyStaffIdx++) {
                     var expectedStaff = origStaffStates[verifyStaffIdx]
                     var actualStaff = curScore.staves[expectedStaff.idx]
-                    }
                     if (!actualStaff) {
                         restoreMismatches.push("Staff[" + expectedStaff.idx + "] missing")
                         continue
