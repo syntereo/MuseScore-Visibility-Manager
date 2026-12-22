@@ -21,7 +21,8 @@ Save, manage, reorder, import, and restore per-score **Part** and **Staff** visi
 
 Note that operations like "Show All" and "Hide All" on large scores may take several seconds. The interface may look like the plugin is froze. Wait please.
 
-Development done with Google Gemini and GitHub CoPilot
+Development note: Google Gemini and GitHub Copilot were used as AI-assisted development tools. The project maintainer reviewed and tested the resulting changes.
+
 ---
 
 ## Key Features
