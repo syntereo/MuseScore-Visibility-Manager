@@ -4,12 +4,13 @@ import QtQuick.Layouts 1.3
 import QtQuick.Window 2.2
 import MuseScore 3.0
 import FileIO 3.0
+import "VisibilityCore.js" as VisibilityCore
 
 MuseScore {
     id: testRoot
-    title: "Visibility Manager: Test Suite (v1.6)"
-    description: "Automated non-destructive unit, FileIO rollback, score-identity, and truth-table test suite for Visibility Manager."
-    version: "1.6"
+    title: "Visibility Manager: Test Suite (v1.7)"
+    description: "Automated non-destructive tests of shared visibility, playback, score-identity, and FileIO logic."
+    version: "1.7"
     pluginType: "dialog"
     requiresScore: false
 
@@ -72,12 +73,7 @@ MuseScore {
     }
 
     function getCollectionLength(col) {
-        if (!col) return 0
-        try {
-            if (col.length !== undefined) return Number(col.length)
-            if (col.count !== undefined) return Number(col.count)
-        } catch (e) {}
-        return 0
+        return VisibilityCore.getCollectionLength(col)
     }
 
     function getDefaultPresetsFolder() {
@@ -91,64 +87,24 @@ MuseScore {
         return base + "VisibilityPresets"
     }
 
-    // Mirrors Visibility_v6_12_beta.qml helpers
     function sanitizeFilename(rawName) {
-        var s = String(rawName || "Untitled_Score").trim().replace(/[\\\/:\*\?"<>\|]/g, "_").replace(/\s+/g, "_")
-        return s.length === 0 ? "Untitled_Score" : s
+        return VisibilityCore.sanitizeFilename(rawName)
     }
 
     function getPartStaffSlice(p, partIdx, totalStaves) {
-        if (!p) return { startS: 0, endS: 0 }
-        try {
-            var rawStartTrk = Number(p.startTrack)
-            var rawEndTrk = Number(p.endTrack)
-            if (!isNaN(rawStartTrk) && !isNaN(rawEndTrk) && rawEndTrk > rawStartTrk) {
-                var sFromTrk = Math.floor(rawStartTrk / 4)
-                var eFromTrk = Math.min(Math.floor(rawEndTrk / 4), totalStaves)
-                if (eFromTrk > sFromTrk) {
-                    return { startS: sFromTrk, endS: eFromTrk }
-                }
-            }
-        } catch (e) {}
-        var startS = Math.min(partIdx, Math.max(0, totalStaves - 1))
-        return { startS: startS, endS: Math.min(startS + 1, totalStaves) }
+        return VisibilityCore.getPartStaffSlice(p, partIdx, totalStaves)
     }
 
     function formatPartStateTag(partShow) {
-        return partShow ? "(P=v, play)" : "(P=h, no play)"
+        return VisibilityCore.formatPartStateTag(partShow)
     }
 
     function formatStaffStateTag(partShow, staffVis) {
-        if (!partShow) return "(S=h, no play)"
-        return staffVis ? "(S=v, play)" : "(S=h, play)"
+        return VisibilityCore.formatStaffStateTag(partShow, staffVis)
     }
 
-    // Mirrors getScoreIdentityKey() in Visibility_v6_12_beta.qml line-for-line
     function buildScoreIdentityKey(scoreObj) {
-        if (!scoreObj) return "no_score"
-        if (scoreObj.eid !== undefined && scoreObj.eid !== null && String(scoreObj.eid).length > 0) {
-            return "eid:" + String(scoreObj.eid)
-        }
-        if (scoreObj.firstMeasure && scoreObj.firstMeasure.eid !== undefined && String(scoreObj.firstMeasure.eid).length > 0) {
-            return "meid:" + String(scoreObj.firstMeasure.eid)
-        }
-        var firstSeg = (typeof scoreObj.firstSegment === "function") ? scoreObj.firstSegment() : null
-        if (firstSeg && firstSeg.eid !== undefined && String(firstSeg.eid).length > 0) {
-            return "seid:" + String(firstSeg.eid)
-        }
-        var parts = scoreObj.parts
-        var staves = scoreObj.staves
-        var pLen = getCollectionLength(parts)
-        var sLen = getCollectionLength(staves)
-        var mCount = (scoreObj.nmeasures !== undefined) ? Number(scoreObj.nmeasures) : 0
-        var partSpecs = []
-        for (var i = 0; i < pLen; i++) {
-            var p = parts[i]
-            if (p) partSpecs.push(String(p.partName || "") + ":" + String(p.startTrack || 0) + "-" + String(p.endTrack || 0))
-        }
-        var baseName = sanitizeFilename(scoreObj.scoreName || scoreObj.title || "Untitled_Score")
-        return baseName + "|" + String(scoreObj.title || "") +
-               "|M:" + mCount + "|P:" + pLen + "|S:" + sLen + "|" + partSpecs.join(",")
+        return VisibilityCore.buildScoreIdentityKey(scoreObj)
     }
 
     function initAndRunOnce() {
@@ -169,12 +125,12 @@ MuseScore {
         summaryBanner.color = "#1E293B"
         summaryText.text = "Running..."
 
-        appendLine("=== Visibility Manager Automated Test Suite (v1.6) ===")
+        appendLine("=== Visibility Manager Automated Test Suite (v1.7) ===")
 
         // --------------------------------------------------------------------
-        // Suite 1: Unit, Truth-Table & Score-Identity Helpers
+        // Suite 1: Shared Logic & Score-Identity Helpers
         // --------------------------------------------------------------------
-        appendLine("\n--- Suite 1: Unit, Truth-Table & Score-Identity Helpers ---")
+        appendLine("\n--- Suite 1: Shared Logic & Score-Identity Helpers ---")
         assertEqual("sanitizeFilename strips illegal chars", sanitizeFilename("My/Score:*v1?2<3>"), "My_Score__v1_2_3_")
         assertEqual("sanitizeFilename handles blank input", sanitizeFilename("   "), "Untitled_Score")
 
@@ -228,6 +184,37 @@ MuseScore {
         }
         var fallbackKey = buildScoreIdentityKey(fallbackPiano)
         assertTrue("Fallback identity key includes partName:startTrack-endTrack", fallbackKey.indexOf("Piano:0-8") >= 0, fallbackKey)
+
+        // Exercise the exact playback/cache implementation used by the plugin.
+        var coreFixture = {
+            play: true,
+            notes: [{ play: false }, { play: true }],
+            graceNotes: [{ play: false, notes: [{ play: false }, { play: true }] }]
+        }
+        var coreSegment = {
+            tick: 12,
+            elementAt: function(track) { return track === 0 ? coreFixture : null },
+            next: null
+        }
+        var coreScore = { staves: [{}], firstSegment: function() { return coreSegment } }
+        var coreMutedCache = ({})
+        var coreHiddenTracks = ({})
+        VisibilityCore.applyTrackMapPlayState(coreScore, { 0: false }, coreMutedCache, coreHiddenTracks)
+        assertEqual("Shared playback logic mutes chord", coreFixture.play, false)
+        assertEqual("Shared playback logic mutes chord notes", [coreFixture.notes[0].play, coreFixture.notes[1].play].join(","), "false,false")
+        assertEqual("Shared playback logic mutes grace note and children", [coreFixture.graceNotes[0].play, coreFixture.graceNotes[0].notes[0].play, coreFixture.graceNotes[0].notes[1].play].join(","), "false,false,false")
+        assertEqual("Shared playback logic does not cache active notes as pre-muted", [
+            !!coreMutedCache["12:0:n1"], !!coreMutedCache["12:0:g0:n1"]
+        ].join(","), "false,false")
+        VisibilityCore.applyTrackMapPlayState(coreScore, { 0: false }, coreMutedCache, coreHiddenTracks)
+        VisibilityCore.applyTrackMapPlayState(coreScore, { 0: true }, coreMutedCache, coreHiddenTracks)
+        assertEqual("Shared playback logic restores the active chord", coreFixture.play, true)
+        assertEqual("Shared playback logic restores pre-muted and active chord notes", [coreFixture.notes[0].play, coreFixture.notes[1].play].join(","), "false,true")
+        assertEqual("Shared playback logic restores pre-muted and active grace notes", [
+            coreFixture.graceNotes[0].play, coreFixture.graceNotes[0].notes[0].play, coreFixture.graceNotes[0].notes[1].play
+        ].join(","), "false,false,true")
+        assertEqual("Shared playback logic clears restored mute cache", Object.keys(coreMutedCache).length, 0)
+        assertEqual("Shared playback logic clears hidden-track state", !!coreHiddenTracks[0], false)
 
         // Cache lifecycle simulation: Reload List preserves cache; score switch clears cache
         var simMutedCache = { "0:0:n0": true }
@@ -318,7 +305,7 @@ MuseScore {
             var trkStart = (p0.startTrack !== undefined) ? Number(p0.startTrack) : (sStart * 4)
             var trkEnd = (p0.endTrack !== undefined) ? Number(p0.endTrack) : (sEnd * 4)
 
-            // Snapshot original Part, Staff, playbackVoice1..4, and every Note/Chord play state
+            // Snapshot original Part, Staff, playbackVoice1..4, and every element/note/grace-note play state.
             var origPartShow = !!p0.show
             var origStaffStates = []
             for (var si = sStart; si < sEnd; si++) {
@@ -352,11 +339,25 @@ MuseScore {
                             }
                         }
                     }
+                    if (elSnap.graceNotes) {
+                        var gLenSnap = getCollectionLength(elSnap.graceNotes)
+                        for (var gi = 0; gi < gLenSnap; gi++) {
+                            var grSnap = elSnap.graceNotes[gi]
+                            if (!grSnap) continue
+                            if (grSnap.play !== undefined) origPlayMap[tSnap + ":" + kSnap + ":g" + gi] = !!grSnap.play
+                            if (grSnap.notes) {
+                                var gnLenSnap = getCollectionLength(grSnap.notes)
+                                for (var gni = 0; gni < gnLenSnap; gni++) {
+                                    var grNoteSnap = grSnap.notes[gni]
+                                    if (grNoteSnap) origPlayMap[tSnap + ":" + kSnap + ":g" + gi + ":n" + gni] = !!grNoteSnap.play
+                                }
+                            }
+                        }
+                    }
                 }
                 segSnap = segSnap.next
             }
 
-            // Local mirror of plugin's double-hide & pre-muted note preservation engine
             var suiteMutedCache = ({})
             var suiteHiddenTracks = ({})
 
@@ -374,55 +375,11 @@ MuseScore {
                             stObj.playbackVoice4 = !!partShow
                         }
                     }
-                    var segWalk = curScore.firstSegment()
-                    while (segWalk) {
-                        var tk = segWalk.tick
-                        for (var tr = trkStart; tr < trkEnd; tr++) {
-                            var elW = segWalk.elementAt(tr)
-                            if (!elW) continue
-                            var alreadyHidden = !!suiteHiddenTracks[tr]
-                            if (!partShow) {
-                                if (!alreadyHidden) {
-                                    if (elW.play === false) suiteMutedCache[tk + ":" + tr + ":el"] = true
-                                    if (elW.notes) {
-                                        var nl = getCollectionLength(elW.notes)
-                                        for (var n = 0; n < nl; n++) {
-                                            if (elW.notes[n] && elW.notes[n].play === false) {
-                                                suiteMutedCache[tk + ":" + tr + ":n" + n] = true
-                                            }
-                                        }
-                                    }
-                                }
-                                if (elW.play !== undefined) elW.play = false
-                                if (elW.notes) {
-                                    var nl2 = getCollectionLength(elW.notes)
-                                    for (var n2 = 0; n2 < nl2; n2++) {
-                                        if (elW.notes[n2]) elW.notes[n2].play = false
-                                    }
-                                }
-                            } else {
-                                if (elW.play !== undefined) {
-                                    elW.play = !suiteMutedCache[tk + ":" + tr + ":el"]
-                                    delete suiteMutedCache[tk + ":" + tr + ":el"]
-                                }
-                                if (elW.notes) {
-                                    var nl3 = getCollectionLength(elW.notes)
-                                    for (var n3 = 0; n3 < nl3; n3++) {
-                                        if (elW.notes[n3]) {
-                                            var nKey = tk + ":" + tr + ":n" + n3
-                                            elW.notes[n3].play = !suiteMutedCache[nKey]
-                                            delete suiteMutedCache[nKey]
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                        segWalk = segWalk.next
-                    }
+                    var trackMap = {}
                     for (var tr2 = trkStart; tr2 < trkEnd; tr2++) {
-                        if (!partShow) suiteHiddenTracks[tr2] = true
-                        else delete suiteHiddenTracks[tr2]
+                        trackMap[tr2] = !!partShow
                     }
+                    VisibilityCore.applyTrackMapPlayState(curScore, trackMap, suiteMutedCache, suiteHiddenTracks)
                 } finally {
                     curScore.endCmd()
                 }
@@ -518,13 +475,83 @@ MuseScore {
                                     }
                                 }
                             }
+                            if (elR.graceNotes) {
+                                var gLenR = getCollectionLength(elR.graceNotes)
+                                for (var gR = 0; gR < gLenR; gR++) {
+                                    var grR = elR.graceNotes[gR]
+                                    if (!grR) continue
+                                    var gKeyR = tkR + ":" + trR + ":g" + gR
+                                    if (grR.play !== undefined && origPlayMap[gKeyR] !== undefined) {
+                                        grR.play = origPlayMap[gKeyR]
+                                    }
+                                    if (grR.notes) {
+                                        var gnLenR = getCollectionLength(grR.notes)
+                                        for (var gnR = 0; gnR < gnLenR; gnR++) {
+                                            var gnKeyR = tkR + ":" + trR + ":g" + gR + ":n" + gnR
+                                            if (grR.notes[gnR] && origPlayMap[gnKeyR] !== undefined) {
+                                                grR.notes[gnR].play = origPlayMap[gnKeyR]
+                                            }
+                                        }
+                                    }
+                                }
+                            }
                         }
                         segRest = segRest.next
                     }
                 } finally {
                     curScore.endCmd()
                 }
-                appendLine("[Restore] Original Part, Staff, playbackVoice1..4, and note play states restored.")
+                var restoreMismatchCount = (!!p0.show === origPartShow) ? 0 : 1
+                for (var verifyStaffIdx = 0; verifyStaffIdx < origStaffStates.length; verifyStaffIdx++) {
+                    var expectedStaff = origStaffStates[verifyStaffIdx]
+                    var actualStaff = curScore.staves[expectedStaff.idx]
+                    if (!actualStaff ||
+                        !!actualStaff.visible !== expectedStaff.visible ||
+                        !!actualStaff.playbackVoice1 !== expectedStaff.pb1 ||
+                        !!actualStaff.playbackVoice2 !== expectedStaff.pb2 ||
+                        !!actualStaff.playbackVoice3 !== expectedStaff.pb3 ||
+                        !!actualStaff.playbackVoice4 !== expectedStaff.pb4) {
+                        restoreMismatchCount++
+                    }
+                }
+                var verifySeg = curScore.firstSegment()
+                while (verifySeg) {
+                    var verifyTick = verifySeg.tick
+                    for (var verifyTrack = trkStart; verifyTrack < trkEnd; verifyTrack++) {
+                        var verifyEl = verifySeg.elementAt(verifyTrack)
+                        if (!verifyEl) continue
+                        var verifyElKey = verifyTick + ":" + verifyTrack + ":el"
+                        if (verifyEl.play !== undefined && origPlayMap[verifyElKey] !== undefined && !!verifyEl.play !== origPlayMap[verifyElKey]) {
+                            restoreMismatchCount++
+                        }
+                        var verifyNotes = getCollectionLength(verifyEl.notes)
+                        for (var verifyNote = 0; verifyNote < verifyNotes; verifyNote++) {
+                            var verifyNoteKey = verifyTick + ":" + verifyTrack + ":n" + verifyNote
+                            if (verifyEl.notes[verifyNote] && origPlayMap[verifyNoteKey] !== undefined && !!verifyEl.notes[verifyNote].play !== origPlayMap[verifyNoteKey]) {
+                                restoreMismatchCount++
+                            }
+                        }
+                        var verifyGraceNotes = getCollectionLength(verifyEl.graceNotes)
+                        for (var verifyGrace = 0; verifyGrace < verifyGraceNotes; verifyGrace++) {
+                            var verifyGraceEl = verifyEl.graceNotes[verifyGrace]
+                            if (!verifyGraceEl) continue
+                            var verifyGraceKey = verifyTick + ":" + verifyTrack + ":g" + verifyGrace
+                            if (verifyGraceEl.play !== undefined && origPlayMap[verifyGraceKey] !== undefined && !!verifyGraceEl.play !== origPlayMap[verifyGraceKey]) {
+                                restoreMismatchCount++
+                            }
+                            var verifyGraceChildren = getCollectionLength(verifyGraceEl.notes)
+                            for (var verifyGraceChild = 0; verifyGraceChild < verifyGraceChildren; verifyGraceChild++) {
+                                var verifyGraceChildKey = verifyTick + ":" + verifyTrack + ":g" + verifyGrace + ":n" + verifyGraceChild
+                                if (verifyGraceEl.notes[verifyGraceChild] && origPlayMap[verifyGraceChildKey] !== undefined && !!verifyGraceEl.notes[verifyGraceChild].play !== origPlayMap[verifyGraceChildKey]) {
+                                    restoreMismatchCount++
+                                }
+                            }
+                        }
+                    }
+                    verifySeg = verifySeg.next
+                }
+                assertEqual("Restores original Part, Staff, note, and grace-note states", restoreMismatchCount, 0)
+                appendLine("[Restore] Original Part, Staff, note, and grace-note play states restored.")
             }
         }
 
@@ -547,7 +574,7 @@ MuseScore {
         // Write structured JSON report to Test_Visibility_results.json
         try {
             var reportPayload = {
-                plugin: "Visibility_TestSuite_v1_6",
+                plugin: "Visibility_TestSuite_v1_7",
                 targetVersion: "6.12-beta",
                 timestamp: new Date().toISOString(),
                 scoreName: curScore ? String(curScore.scoreName || "Untitled") : "No_Score",
