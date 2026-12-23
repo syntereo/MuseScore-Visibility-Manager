@@ -117,11 +117,12 @@ Also an optional tool to launch the Visibility Manager plugin - or any musescore
 
 ![Visibility Manager screenshot showing staff eye not toggled](docs/images/eye_not_toggled.png)
 * *The MuseScore plugin API does not give access to the layout's staff "eye" icon*
+* *So, toggling the plugin's staff visibility does not toggle the MuseScore Layout eye icon for the associated staff or staves*
 
 ![Visibility Manager screenshot showing both part and staff eyes toggled](docs/images/both_eyes_toggled.png)
 * *The MuseScore plugin API does give access to the layout's instrument "eye" icon and associated staff/staves icons*
-* 
-* 
+* *So, toggling the plugin's part/instrument visibility does toggle the MuseScore Layout eye icon for the part/instrument and associated staff or staves*
+  
 ---
 
 ## License
