@@ -118,6 +118,7 @@ Also an optional tool to launch the Visibility Manager plugin - or any musescore
 ![Visibility Manager screenshot showing staff eye not toggled](docs/images/eye_not_toggled.png)
 * *The MuseScore plugin API does not give access to the layout's staff "eye" icon*
 * *So, toggling the plugin's staff visibility does not toggle the MuseScore Layout eye icon for the associated staff or staves - even though the part is hidden as if the staff eye is toggled closed*
+* *Note that the "Alto Saxaphone" staff is hidden but still plays*
 * *This is unfortunate as it does not fully synchonize the plugin and the layout views*
 
 ![Visibility Manager screenshot showing both part and staff eyes toggled](docs/images/both_eyes_toggled.png)
