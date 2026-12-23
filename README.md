@@ -95,7 +95,7 @@ Also an optional tool to launch the Visibility Manager plugin - or any musescore
 ![MuseScore plugin manager showing Visibility Manager enabled](docs/images/enabled8.png)
 * *All three plugins Enabled in MuseScore Studio manage plugins*
 * You will only need the Visibility Manager to use its features. Visibility Manager v6.12-beta
-* If you are a beta tester you may find the other two plugins helpful\
+* If you are a beta tester you may find the other two plugins helpful  <br>
 
 ![Visibility Manager screenshot of sample test suite run](docs/images/test_suite_run45.png)
 * *A sample successful test suite run*
