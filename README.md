@@ -43,6 +43,8 @@ Every Part and Staff row displays an explicit parentheses tag showing both its v
 | **Hide + Play** (*Playback Only*) | Visible `(P=v, play)` | Hidden `(S=h, play)` | Hidden from page | Audible in Mixer (ghost track) |
 | **Hide + No Play** | Hidden `(P=h, no play)` | Hidden `(S=h, no play)` | Hidden from page | Silenced (`note.play = false`) |
 
+> **Note on Mixer Sync:** Because MuseScore Studio 4's modern audio Mixer (`M` / `S` buttons) is disconnected from the plugin API's legacy MIDI `Channel.mute` property, Visibility Manager silences hidden parts via `note.play` and `Staff.playbackVoice1..4`—meaning hidden parts will be silenced in playback across Muse Sounds, VSTs, and SoundFonts without lighting up the Mixer's `M` button (and changes remain fully undoable via `Ctrl+Z`).
+
 ### 3. Non-Destructive Pre-Muted Note & Double-Hide Protection
 * **Preserves Pre-Muted Notes (`mutedNoteCache`):** Before hiding a Part, any chord, note, or grace note that was already set to `play = false` (such as muted cue notes or dead notes) is cached and restored to `play = false` when the Part is shown again.
 * **Double-Hide Protection (`hiddenTracks`):** Hiding an already-hidden Part a second time does not overwrite `mutedNoteCache`, ensuring active notes still unmute properly when shown later.
