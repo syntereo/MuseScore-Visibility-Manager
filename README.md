@@ -95,7 +95,7 @@ Also an optional tool to launch the Visibility Manager plugin - or any musescore
 ![MuseScore plugin manager showing Visibility Manager enabled](docs/images/enabled8.png)
 * *All three plugins Enabled in MuseScore Studio manage plugins*
 * You will only need the Visibility Manager to use its features. Visibility Manager v6.12-beta
-* If you are a beta tester you may find the other two plugins helpful
+* If you are a beta tester you may find the other two plugins helpful\
 
 ![Visibility Manager screenshot of sample test suite run](docs/images/test_suite_run45.png)
 * *A sample successful test suite run*
@@ -120,7 +120,7 @@ Also an optional tool to launch the Visibility Manager plugin - or any musescore
 ![Visibility Manager screenshot showing staff eye not toggled](docs/images/eye_not_toggled.png)
 * *The MuseScore plugin API does not give access to the layout's staff "eye" icon*
 * *So, toggling the plugin's staff visibility does not toggle the MuseScore Layout eye icon for the associated staff or staves - even though the part is hidden as if the staff eye is toggled closed*
-* *Note that the "Alto Saxaphone" staff is hidden but still plays*
+* *Note that the "Alto Saxophone" staff is hidden but still plays*
 * *This is unfortunate as it does not fully synchonize the plugin and the layout views*
 
 ![Visibility Manager screenshot showing both part and staff eyes toggled](docs/images/both_eyes_toggled.png)
