@@ -95,37 +95,37 @@ Also an optional tool to launch the Visibility Manager plugin - or any musescore
 ![MuseScore plugin manager showing Visibility Manager enabled](docs/images/enabled8.png)
 * *All three plugins Enabled in MuseScore Studio manage plugins*
 * You will only need the Visibility Manager to use its features. Visibility Manager v6.12-beta
-* If you are a beta tester you may find the other two plugins helpful  <br>
+* If you are a beta tester you may find the other two plugins helpful  
 
 ![Visibility Manager screenshot of sample test suite run](docs/images/test_suite_run45.png)
-* *A sample successful test suite run*
+* *A sample successful test suite run*  
 
 ![Visibility Manager screenshot preset to show and play all parts/staves](docs/images/all_preset.png)
-* *Plugin with all staves showing and playing*
+* *Plugin with all staves showing and playing*  
 
 ![Visibility Manager screenshot to play all parts but only show the bass part/staff](docs/images/bass_part.png)
-* *A preset for showing only the bass part but allowing all staves to play*
+* *A preset for showing only the bass part but allowing all staves to play*  
 
 ![Visibility Manager screenshot of the "Layout" eyes for controlling visibility and playback](docs/images/eyes.png)
-* *Toggling the eyes for part/staff visibility and playback*
+* *Toggling the eyes for part/staff visibility and playback*  
 
 
 ![Visibility Manager screenshot showing inspector dump of selected bass note](docs/images/Inspect_Selected_Bass_Note.png)
 * *Selecting the first note of the bass line and then clicking "Inspect Selected" for the Live Object Inspector TextArea.*
-* *This is currently set to show the first 120k characters. See the "appendToInspector(msg)" function in the qml.*
+* *This is currently set to show the first 120k characters. See the "appendToInspector(msg)" function in the qml.*  
 
 ![Visibility Manager screenshot showing inspector dump of "nothing selected"](docs/images/nothing_selected.png)
-* *Nothing selected returns the basic score part/staff list.*
-
+* *Nothing selected returns the basic score part/staff list.*  
+ 
 ![Visibility Manager screenshot showing staff eye not toggled](docs/images/eye_not_toggled.png)
 * *The MuseScore plugin API does not give access to the layout's staff "eye" icon*
 * *So, toggling the plugin's staff visibility does not toggle the MuseScore Layout eye icon for the associated staff or staves - even though the part is hidden as if the staff eye is toggled closed*
 * *Note that the "Alto Saxophone" staff is hidden but still plays*
-* *This is unfortunate as it does not fully synchonize the plugin and the layout views*
+* *This is unfortunate as it does not fully synchonize the plugin and the layout views*  
 
 ![Visibility Manager screenshot showing both part and staff eyes toggled](docs/images/both_eyes_toggled.png)
 * *The MuseScore plugin API does give access to the layout's instrument "eye" icon and associated staff/staves icons*
-* *So, toggling the plugin's part/instrument visibility does toggle the MuseScore Layout eye icon for the part/instrument and associated staff or staves*
+* *So, toggling the plugin's part/instrument visibility does toggle the MuseScore Layout eye icon for the part/instrument and associated staff or staves*  
   
 ---
 
