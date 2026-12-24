@@ -105,7 +105,8 @@ Also an optional tool to launch the Visibility Manager plugin - or any musescore
 <br>
 
 ![Visibility Manager screenshot preset to show and play all parts/staves](docs/images/all_preset.png)
-* *Plugin with all staves showing and playing*  
+* *Plugin with all staves showing and playing*
+* *See in the "Layout" tab all of the instruments or parts and their staff or staves along with the visibility "eyes"*  
 
 <br>
 
