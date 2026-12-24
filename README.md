@@ -69,6 +69,8 @@ Every Part and Staff row displays an explicit parentheses tag showing both its v
 2. Inside that `Plugins` folder, create a subfolder named **`VisibilityPresets`**.
 3. Open MuseScore Studio, go to **Plugins > Manage Plugins**, enable **Visibility Manager (v6.12-beta)**, and launch it from **Plugins > Visibility Manager (v6.12-beta)**.
 
+The plugin dialog can be resized using the window edges. Its minimum size is 940 × 680 pixels.
+
 ---
 
 ## Companion Automated Test Suite (`Visibility_TestSuite_v1_8.qml` `v1.8`)

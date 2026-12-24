@@ -1,5 +1,5 @@
 // MuseScore Studio 4.7.7 Plugin: Visibility Manager (v6.12-beta)
-// Golden Rules: 1.Root=MuseScore dialog 1080x1080; 2.Imports=MuseScore 3.0,FileIO 3.0,QtQuick 2.15,Controls 2.15,Layouts 1.15,Window 2.15,VisibilityCore.js;
+// Golden Rules: 1.Root=MuseScore dialog, initial 1080x1080, resizable minimum 940x680; 2.Imports=MuseScore 3.0,FileIO 3.0,QtQuick 2.15,Controls 2.15,Layouts 1.15,Window 2.15,VisibilityCore.js;
 // 1. Root MuseScore title: must be a static string literal without + expressions so MS 4's plugin scanner parses it cleanly.
 // 3.DarkToolTip=Popup (no focusPolicy/maximumWidth); 4.Separate startCmd/endCmd per layer, NO doLayout();
 // 5.Log all catches via logInspectorError; 6.Map staves via floor(startTrack/4)..floor(endTrack/4);
@@ -720,6 +720,11 @@ MuseScore {
     function initPlugin() {
         if (root.hasInitialized) return
         root.hasInitialized = true
+        var pluginWindow = Window.window
+        if (pluginWindow) {
+            pluginWindow.minimumWidth = 940
+            pluginWindow.minimumHeight = 680
+        }
         folderInput.text = getDefaultPresetsFolder()
         root.mutedNoteCache = ({})
         root.hiddenTracks = ({})
@@ -738,8 +743,7 @@ MuseScore {
 
     Rectangle {
         id: mainSurface
-        width: 1080
-        height: 1080
+        anchors.fill: parent
         color: "#0F172A"
 
         ColumnLayout {
