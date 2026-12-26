@@ -58,6 +58,13 @@ Every Part and Staff row displays an explicit parentheses tag showing both its v
 * **Score Overview (Nothing Selected):** Press `Esc` in the score and click **Inspect Selected** to view total Parts, Staves, Segments, Score Items, loaded Preset count, and JSON file size.
 * **Indented Object Hierarchy (Element Selected):** Select any note, rest, or marking and click **Inspect Selected** to view an indented tree of `Selected Element`, `Parent Staff`, `Staff[X] Items`, `Parent Part`, `Instrument`, and `Channel` properties (with a `120,000`-character auto-trim guardrail).
 
+
+### 6. How Visibility Manager Differs from MuseScore Parts
+* MuseScore Studio's built-in Parts feature and Visibility Manager solve two different problems:
+* MuseScore Built-In Parts (Best for Printing & Engraving): Generates separate sub-score tabs inside your .mscz file with independent page breaks, multimeasure rests, and staff scaling for individual musicians. However, opening a single Part mutes the rest of the ensemble unless you manually adjust the Mixer, and part layouts stay locked inside that specific score file.
+* Visibility Manager (Best for Composing, Arranging & Rehearsal): Works in-place on your main score without creating extra tabs or duplicating staves. You can switch between instrument groups in one click, view a single part while still hearing the full ensemble (Hide + Play ghost tracks), preserve intentionally muted notes across toggles, and import your saved JSON presets into new score revisions.
+In short: use Visibility Manager while writing, orchestrating, and proofreading, and use MuseScore Parts when preparing final sheet music for players.
+
 ---
 
 ## Installation
