@@ -69,12 +69,13 @@ In short: use Visibility Manager while writing, orchestrating, and proofreading,
 
 ## Installation
 
-1. Copy **`Visibility_v6_12_beta.qml`** and **`VisibilityCore.js`** into your MuseScore 4 `Plugins` directory, keeping them together:
+1.Remove any previous older versions from the plugins folder.
+2. Copy **`Visibility_v6_12_beta.qml`** and **`VisibilityCore.js`** into your MuseScore 4 `Plugins` directory, keeping them together:
    * **Windows:** `C:\Users\<YourName>\Documents\MuseScore4\Plugins\`
    * **macOS:** `~/Documents/MuseScore4/Plugins/`
    * **Linux:** `~/Documents/MuseScore4/Plugins/`
-2. Inside that `Plugins` folder, create a subfolder named **`VisibilityPresets`**.
-3. Open MuseScore Studio, go to **Plugins > Manage Plugins**, enable **Visibility Manager (v6.12-beta)**, and launch it from **Plugins > Visibility Manager (v6.12-beta)**.
+3. Inside that `Plugins` folder, create a subfolder named **`VisibilityPresets`**.
+4. Open MuseScore Studio, go to **Plugins > Manage Plugins**, enable **Visibility Manager (v6.12-beta)**, and launch it from **Plugins > Visibility Manager (v6.12-beta)**.
 
 ---
 
