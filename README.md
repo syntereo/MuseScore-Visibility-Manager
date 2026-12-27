@@ -8,7 +8,7 @@ Found a problem or have feedback? [Open an issue](https://github.com/syntereo/Mu
 
 # Why three plugins?
 * Visibility_v6_12_beta.qml is the actual Visibility Manager plugin
-* Visibility_TestSuite_v1_7.qml tests shared playback, visibility, score-identity, and file-handling logic
+* Visibility_TestSuite_v1_9.qml tests shared playback, visibility, score-identity, and file-handling logic
 * VisibilityCore.js contains shared helpers required by the main plugin and test suite; keep it in the same folder as both QML files
 * Visibility_DevLauncher_v2.qml is for development purposes and may help to debug edits of the Visibility Manager plugin. Note that it is not included in the zip file. With edits this may help debug other plugins.
 
@@ -69,9 +69,9 @@ Every Part and Staff row displays an explicit parentheses tag showing both its v
 
 ---
 
-## Companion Automated Test Suite (`Visibility_TestSuite_v1_7.qml` `v1.7`)
+## Companion Automated Test Suite (`Visibility_TestSuite_v.qml` `v1.7`)
 
-An optional non-destructive test runner (**`Visibility_TestSuite_v1_7.qml` `v1.7`**) is included for verification and bug reporting. Copy it into the same `Plugins` directory as **`VisibilityCore.js`**, which contains the helper and playback-cache logic shared with the main plugin.
+An optional non-destructive test runner (**`Visibility_TestSuite_v1_9.qml` `v1.7`**) is included for verification and bug reporting. Copy it into the same `Plugins` directory as **`VisibilityCore.js`**, which contains the helper and playback-cache logic shared with the main plugin.
 * **Suite 1 (Shared Logic & Score-Identity Lifecycle):** Verifies filename sanitization, multi-staff track slicing, truth-table tags, `eid`-based identity differentiation across same-name/same-structure scores, mid-session edit cache preservation, score-switch cache clearing, and shared chord/note/grace-note mute restoration after repeated hides.
 * **Suite 2 (Real `FileIO` Rollback & Round-Trip):** Verifies failed `FileIO.write()` calls leave in-memory presets untouched, then validates JSON write/read round-trips.
 * **Suite 3 (Live Score Truth Table & Double-Hide Preservation):** Uses the shared playback logic to test all three truth-table states (`v/v`, `v/h`, `h/h`) and multi-note double-hide preservation on Part #1, then verifies and restores `Part.show`, `Staff.visible`, `playbackVoice1..4`, and element, note, and grace-note `play` flags. Displays an amber `SKIPPED` banner if run without an open score and saves a structured report to `VisibilityPresets/Test_Visibility_results.json`.
