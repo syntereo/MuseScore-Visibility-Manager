@@ -10,7 +10,7 @@ Found a problem or have feedback? [Open an issue](https://github.com/syntereo/Mu
 * Visibility_v6_12_beta.qml is the actual Visibility Manager plugin
 * Visibility_TestSuite_v1_8.qml tests shared playback, visibility, score-identity, and file-handling logic
 * VisibilityCore.js contains shared helpers required by the main plugin and test suite; keep it in the same folder as both QML files
-* Visibility_DevLauncher_v2.qml is for development purposes and may help to debug edits of the Visibility Manager plugin. Note that it is not included in the zip file. With edits this may help debug other plugins.
+* Visibility_DevLauncher_v2.qml is for development purposes and may help to debug edits of the Visibility Manager plugin. With edits this may help debug other plugins.
 
 # Purpose - Why a Visibility Manager?: 
 * Part viewing and part playback are important parts of score management.
@@ -20,7 +20,7 @@ Found a problem or have feedback? [Open an issue](https://github.com/syntereo/Mu
 
 Save, manage, reorder, import, and restore per-score **Part** and **Staff** visibility presets in **MuseScore Studio 4.7.7+** with **Mixer playback state synchronization**, **truth-table status badges**, **non-destructive pre-muted note preservation**, and a **Live Object Inspector**.
 
-Note that operations like "Show All" and "Hide All" on large scores may take several seconds. The interface may look like the plugin is froze. Wait please.
+Note that operations like "Show All" and "Hide All" on large scores may take several seconds. The interface may look like the plugin is frozen. Wait please.
 
 Development note: Google Gemini and GitHub Copilot were used as AI-assisted development tools. The project maintainer reviewed and tested the resulting changes.
 
@@ -142,7 +142,7 @@ Also an optional tool to launch the Visibility Manager plugin - or any musescore
 * *The MuseScore plugin API does not give access to the layout's staff "eye" icon*
 * *So, toggling the plugin's staff visibility does not toggle the MuseScore Layout eye icon for the associated staff or staves - even though the part is hidden as if the staff eye is toggled closed*
 * *Note that the "Alto Saxophone" staff is hidden but still plays*
-* *This is unfortunate as it does not fully synchonize the plugin and the layout views*  
+* *This is unfortunate as it does not fully synchronize the plugin and the layout views*  
 
 <br>
 
