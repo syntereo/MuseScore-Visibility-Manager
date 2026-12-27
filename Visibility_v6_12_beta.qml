@@ -100,9 +100,25 @@ MuseScore {
         return "Untitled_Score"
     }
 
+    // Saved scores keep the plain "<ScoreName>_visibility.json" path so presets
+    // stay portable/importable by name. Unsaved (in-memory) scores get a short
+    // eid-derived suffix so two "Untitled" tabs never share one preset file.
+    function getPresetStem() {
+        var base = getScoreBaseName()
+        var isSaved = false
+        try {
+            isSaved = curScore && curScore.path !== undefined && String(curScore.path).length > 0
+        } catch (e) { logInspectorError("getPresetStem.path", e) }
+        if (isSaved) return base
+        var ident = getScoreIdentityKey()
+        var h = 0
+        for (var i = 0; i < ident.length; i++) h = ((h * 31) + ident.charCodeAt(i)) % 100000
+        return base + "_score" + (10000 + h)
+    }
+
     function getScoreFilePath() {
         var dir = String(folderInput.text || getDefaultPresetsFolder()).trim().replace(/\\/g, "/").replace(/\/+$/, "")
-        return dir + "/" + getScoreBaseName() + "_visibility.json"
+        return dir + "/" + getPresetStem() + "_visibility.json"
     }
 
     function getCleanLongName(obj, fallback) {
@@ -301,7 +317,7 @@ MuseScore {
             for (var s = slice.startS; s < slice.endS; s++) {
                 staffIndices.push(s)
                 var st = curScore.staves[s]
-                staffVisMap[s] = (rowType === "part") ? newState : ((s === globalStaffIdx) ? newState : (st ? !!st.visible : true))
+                staffVisMap[s] = (rowType === "part") ? newState : ((s === globalStaffIdx) ? newState : (st ? !!st.visible : false))
             }
             var partShouldShow = (rowType === "part") ? newState : !!p.show
             if (rowType === "staff" && newState === true && !partShouldShow) partShouldShow = true
@@ -381,9 +397,9 @@ MuseScore {
         presetListView.currentIndex = root.presets.length > 0 ? Math.max(0, Math.min(prevIdx >= 0 ? prevIdx : 0, root.presets.length - 1)) : -1
     }
 
-        function loadPresetsFromDisk() {
+    function loadPresetsFromDisk() {
         root.presets = []
-        var fileNameOnly = getScoreBaseName() + "_visibility.json"
+        var fileNameOnly = getPresetStem() + "_visibility.json"
         try {
             presetFileIO.source = getScoreFilePath()
             var raw = presetFileIO.read()

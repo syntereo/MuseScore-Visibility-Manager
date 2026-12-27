@@ -9,6 +9,7 @@ function getCollectionLength(col) {
 
 function sanitizeFilename(rawName) {
     var s = String(rawName || "Untitled_Score").trim().replace(/[\\\/:\*\?"<>\|]/g, "_").replace(/\s+/g, "_")
+    if (/^(CON|PRN|AUX|NUL|COM[0-9]|LPT[0-9])$/i.test(s)) s = s + "_"
     return s.length === 0 ? "Untitled_Score" : s
 }
 
@@ -34,6 +35,30 @@ function getPartStaffSlice(p, partIdx, totalStaves) {
 
 function formatPartStateTag(partShow) {
     return partShow ? "(P=v, play)" : "(P=h, no play)"
+}
+
+// Cache keys must survive voice re-tile: toggling Staff.playbackVoice merges
+// notes of disabled voices into other tracks' chords, so "tick:track:index"
+// keys land on the WRONG note after a show cycle. MuseScore 4 elements carry a
+// stable `eid`, so prefer it; fall back to index keys for mocks/older objects.
+function elementCacheKey(tick, trk, el) {
+    if (el && el.eid !== undefined && String(el.eid).length > 0) return tick + ":el:" + String(el.eid)
+    return tick + ":" + trk + ":el"
+}
+
+function noteCacheKey(tick, trk, nt, idx) {
+    if (nt && nt.eid !== undefined && String(nt.eid).length > 0) return tick + ":n:" + String(nt.eid)
+    return tick + ":" + trk + ":n" + idx
+}
+
+function graceNoteCacheKey(tick, trk, gc, gIdx) {
+    if (gc && gc.eid !== undefined && String(gc.eid).length > 0) return tick + ":g:" + String(gc.eid)
+    return tick + ":" + trk + ":g" + gIdx
+}
+
+function graceChildCacheKey(tick, trk, gnt, gIdx, gnIdx) {
+    if (gnt && gnt.eid !== undefined && String(gnt.eid).length > 0) return tick + ":gn:" + String(gnt.eid)
+    return tick + ":" + trk + ":g" + gIdx + ":n" + gnIdx
 }
 
 function formatStaffStateTag(partShow, staffVis) {
@@ -74,6 +99,10 @@ function applyTrackMapPlayState(score, trackPlayMap, mutedNoteCache, hiddenTrack
     var seg = score.firstSegment()
     while (seg) {
         var tick = seg.tick
+        // Only Measure segments carry staff-track elements; skipping non-measure
+        // segments (Tempo, TimeSignature, KeySignature, ...) prevents same-tick
+        // cache-key collisions with the measure's elements.
+        if (seg.isMeasure !== undefined && seg.isMeasure !== true) { seg = seg.next; continue }
         for (var trk = 0; trk < totalTracks; trk++) {
             if (trackPlayMap[trk] === undefined) continue
             var shouldPlay = !!trackPlayMap[trk]
@@ -83,12 +112,12 @@ function applyTrackMapPlayState(score, trackPlayMap, mutedNoteCache, hiddenTrack
 
             if (!shouldPlay) {
                 if (!alreadyHiddenByPlugin) {
-                    if (el.play === false) mutedNoteCache[tick + ":" + trk + ":el"] = true
+                    if (el.play === false) mutedNoteCache[elementCacheKey(tick, trk, el)] = true
                     if (el.notes) {
                         var nCount = getCollectionLength(el.notes)
                         for (var n = 0; n < nCount; n++) {
                             var nt = el.notes[n]
-                            if (nt && nt.play === false) mutedNoteCache[tick + ":" + trk + ":n" + n] = true
+                            if (nt && nt.play === false) mutedNoteCache[noteCacheKey(tick, trk, nt, n)] = true
                         }
                     }
                     if (el.graceNotes) {
@@ -96,12 +125,12 @@ function applyTrackMapPlayState(score, trackPlayMap, mutedNoteCache, hiddenTrack
                         for (var g = 0; g < gCount; g++) {
                             var gc = el.graceNotes[g]
                             if (gc) {
-                                if (gc.play === false) mutedNoteCache[tick + ":" + trk + ":g" + g] = true
+                                if (gc.play === false) mutedNoteCache[graceNoteCacheKey(tick, trk, gc, g)] = true
                                 if (gc.notes) {
                                     var gnCount = getCollectionLength(gc.notes)
                                     for (var gn = 0; gn < gnCount; gn++) {
                                         var gnt = gc.notes[gn]
-                                        if (gnt && gnt.play === false) mutedNoteCache[tick + ":" + trk + ":g" + g + ":n" + gn] = true
+                                        if (gnt && gnt.play === false) mutedNoteCache[graceChildCacheKey(tick, trk, gnt, g, gn)] = true
                                     }
                                 }
                             }
@@ -133,15 +162,18 @@ function applyTrackMapPlayState(score, trackPlayMap, mutedNoteCache, hiddenTrack
                 }
             } else {
                 if (el.play !== undefined) {
-                    el.play = !mutedNoteCache[tick + ":" + trk + ":el"]
-                    delete mutedNoteCache[tick + ":" + trk + ":el"]
+                    var keyEl = elementCacheKey(tick, trk, el)
+                    if (alreadyHiddenByPlugin && el.play === true) delete mutedNoteCache[keyEl]
+                    el.play = !mutedNoteCache[keyEl]
+                    delete mutedNoteCache[keyEl]
                 }
                 if (el.notes) {
                     var nCount2 = getCollectionLength(el.notes)
                     for (var n2 = 0; n2 < nCount2; n2++) {
                         var nt2 = el.notes[n2]
                         if (nt2) {
-                            var nKey = tick + ":" + trk + ":n" + n2
+                            var nKey = noteCacheKey(tick, trk, nt2, n2)
+                            if (alreadyHiddenByPlugin && nt2.play === true) delete mutedNoteCache[nKey]
                             nt2.play = !mutedNoteCache[nKey]
                             delete mutedNoteCache[nKey]
                         }
@@ -152,8 +184,9 @@ function applyTrackMapPlayState(score, trackPlayMap, mutedNoteCache, hiddenTrack
                     for (var g2 = 0; g2 < gCount2; g2++) {
                         var gc2 = el.graceNotes[g2]
                         if (gc2) {
-                            var gKey = tick + ":" + trk + ":g" + g2
+                            var gKey = graceNoteCacheKey(tick, trk, gc2, g2)
                             if (gc2.play !== undefined) {
+                                if (alreadyHiddenByPlugin && gc2.play === true) delete mutedNoteCache[gKey]
                                 gc2.play = !mutedNoteCache[gKey]
                                 delete mutedNoteCache[gKey]
                             }
@@ -162,7 +195,8 @@ function applyTrackMapPlayState(score, trackPlayMap, mutedNoteCache, hiddenTrack
                                 for (var gn2 = 0; gn2 < gnCount2; gn2++) {
                                     var gnt2 = gc2.notes[gn2]
                                     if (gnt2) {
-                                        var gnKey = tick + ":" + trk + ":g" + g2 + ":n" + gn2
+                                        var gnKey = graceChildCacheKey(tick, trk, gnt2, g2, gn2)
+                                        if (alreadyHiddenByPlugin && gnt2.play === true) delete mutedNoteCache[gnKey]
                                         gnt2.play = !mutedNoteCache[gnKey]
                                         delete mutedNoteCache[gnKey]
                                     }
