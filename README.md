@@ -152,6 +152,17 @@ Also an optional tool to launch the Visibility Manager plugin - or any musescore
   
 ---
 
+## Visibility Manager and MuseScore Parts - Feature & Workflow Comparison  
+
+| Dimension	| MuseScore Studio 4 Built-In Parts	| Visibility Manager (v6.12-beta) |
+| :--- | :--- | :--- |
+| Core Purpose | Generate print-ready sheet music for individual players or sections. | Switch rehearsal/editing views and playback rapidly inside the main score. |
+| File & Score Architecture | Creates separate score tabs stored inside the .mscz container, each with its own independent layout, page breaks, and staff sizing. | Operates live on the single main score without duplicating staves or creating extra score tabs. |
+|  |  |  |
+|  |  |  |
+
+---
+
 ## License
 
 Visibility Manager is distributed under the GNU General Public License, version 3.0. See [LICENSE](LICENSE).
