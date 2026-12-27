@@ -160,6 +160,10 @@ Also an optional tool to launch the Visibility Manager plugin - or any musescore
 | File & Score Architecture | Creates separate score tabs stored inside the .mscz container, each with its own independent layout, page breaks, and staff sizing. | Operates live on the single main score without duplicating staves or creating extra score tabs. |
 | Switching Speed | Opens a separate tab that must be generated and laid out first (can lag on 30+ staff scores). | Switches views in-place in ~0.3 seconds via single-pass batching, keeping your exact scroll position and zoom. |
 | Audio Playback ("Ghost Tracks") | Opening a Flute part plays only the Flute unless you manually open the Mixer and unmute other instruments. | Supports Hide + Play (S=h, play) out of the box—letting you look at just the Flute or Bass staff while still hearing the full ensemble. |
+| Pre-Muted Note Safety | Tied to the part's layout and Mixer state. | Preserves intentionally muted cue/dead notes (mutedNoteCache) across hide/show cycles and supports full Ctrl+Z undo. |
+| Portability & Reuse | Part layouts are locked inside that specific .mscz file and cannot easily be transferred to a new revision. | Stores presets as portable JSON files (VisibilityPresets/) that can be imported into new score revisions or templates. |
+| Independent Engraving | Yes—supports custom system breaks, multimeasure rests, and transposition per part without affecting the full score. | No—hiding staves reflows the main score's vertical spacing rather than maintaining separate page-turn layouts. |
+
 
 ---
 
