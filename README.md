@@ -158,8 +158,8 @@ Also an optional tool to launch the Visibility Manager plugin - or any musescore
 | :--- | :--- | :--- |
 | Core Purpose | Generate print-ready sheet music for individual players or sections. | Switch rehearsal/editing views and playback rapidly inside the main score. |
 | File & Score Architecture | Creates separate score tabs stored inside the .mscz container, each with its own independent layout, page breaks, and staff sizing. | Operates live on the single main score without duplicating staves or creating extra score tabs. |
-|  |  |  |
-|  |  |  |
+| Switching Speed | Opens a separate tab that must be generated and laid out first (can lag on 30+ staff scores). | Switches views in-place in ~0.3 seconds via single-pass batching, keeping your exact scroll position and zoom. |
+| Audio Playback ("Ghost Tracks") | Opening a Flute part plays only the Flute unless you manually open the Mixer and unmute other instruments. | Supports Hide + Play (S=h, play) out of the box—letting you look at just the Flute or Bass staff while still hearing the full ensemble. |
 
 ---
 
