@@ -82,12 +82,25 @@ An optional non-destructive test runner (**`Visibility_TestSuite_v1_9.qml` `v1.7
 Also an optional tool to launch the Visibility Manager plugin - or any musescore qml plugin file. Edit this file as needed.
 
 ---
-## Changelog (`v6.12-beta`)
-* **Persistent Engine ID (`eid`) Score Identity (`getScoreIdentityKey()`):** Prevents 1.5s timer false-positives and mid-session edit cache wipes while resetting stale mute caches when switching to another score tab with matching metadata.
-* **Single-Source-of-Truth `root.version` & Idempotent `initPlugin()`:** Binds title, header badge, and startup logs to `root.version` and guards initialization across both `onRun` and `Component.onCompleted`.
-* **Companion Test Suite `v1.7`:** Extracts the tested playback/cache, score-identity, staff-slicing, filename, and state-tag helpers into `VisibilityCore.js`; verifies grace-note preservation and confirms the live-score test restores the score's original states.
+## Change Log
+
+### Safety & correctness fixes (merged to main, all 45 suite tests pass in MuseScore Studio 4.7.7)
+
+**VisibilityCore.js**
+* **Reserved-name guard** — `sanitizeFilename` now rejects Windows reserved names (`CON`, `PRN`, `AUX`, `NUL`, `COM0-9`, `LPT0-9`), which would crash `FileIO.write()` (e.g. a score named `CON`).
+* **Measure-segment walk** — `applyTrackMapPlayState` skips non-measure segments (Tempo/Beam/Harmony) before `elementAt()`, preventing crashes on segments that don't support element lookup.
+* **Stale-cache guard** — on show, a note the user manually unmuted (`play === true`) while hidden is deleted from `mutedNoteCache` before restore, so the plugin cannot re-mute a deliberately restored note on a later cycle.
+* **eid-stable cache keys** — mute-cache keys moved from `tick:track:index` to each element's stable `eid` (element/note/grace/grace-child helpers, with index-key fallback). MuseScore re-tiles voices on `Staff.playbackVoice` toggles, so the old positional keys landed on the wrong note: a pre-muted note was restored to `play=true` and a neighbor got silenced. This fixed the last failing test.
+
+**Visibility_v6_12_beta.qml**
+* **Unsaved-score preset paths** — in-memory (unsaved) scores get a filename suffix derived from a hash of the score's `eid`, so two "Untitled" tabs never share and overwrite the same preset file; saved scores keep the plain name-based path.
+* **Null-staff fallback** — staff lookup in `toggleBadgeItem` corrected (`true` → `false`), removing a null-staff access on a single-staff instrument at the slice end.
+
+**Visibility_TestSuite_v1_9.qml**
+* **Per-layer commands** — `setSuitePartState` split into two `startCmd`/`endCmd` blocks (visibility + voices, then playback restore), so the voice re-enable flush at `endCmd` no longer overwrites the cached mute restore; version/title bumped to 1.9.
 
 ---
+
 ## Images
 
 ![MuseScore plugin manager showing Visibility Manager enabled](docs/images/enabled8.png)
