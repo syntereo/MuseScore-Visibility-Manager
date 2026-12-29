@@ -101,6 +101,34 @@ Also an optional tool to launch the Visibility Manager plugin - or any musescore
 
 ---
 
+**What it is:** An automated non-destructive test suite (v1.9) for the MuseScore 4 Visibility plugin. It runs as a `MuseScore { pluginType: "dialog" }` that self-runs on `Component.onCompleted` and `onRun`, displays results in a scrollable log area, and writes a JSON report to disk.
+
+**Three test suites:**
+
+| Suite | What it tests | Requires a score? |
+|---|---|---|
+| **1 – Shared Logic & Score-Identity Helpers** | `sanitizeFilename`, `getPartStaffSlice` (single- and multi-staff), `formatPartStateTag`/`formatStaffStateTag`, `buildScoreIdentityKey` (eid uniqueness, structural-edit stability, fallback key), `applyTrackMapPlayState` (mute/restore of chords, notes, grace notes; cache lifecycle) | No |
+| **2 – Real FileIO Rollback Safety & JSON Round-Trip** | `FileIO.write()` to a nonexistent dir returns false (rollback safe), valid write + parse round-trip preserves preset data | No |
+| **3 – Live Score Truth Table, Double-Hide & Playback Preservation** | 3-row truth table for `Part.show` / `Staff.visible` / `playbackVoice1..4`; pre-muted notes stay muted through double-hide→show; active notes restore; all original states are restored and verified at the end | Yes |
+
+**Key architecture details:**
+
+- All logic helpers delegate to `VisibilityCore.js`.
+- `assertEqual` / `assertTrue` record PASS/FAIL to `testRecords` and the log area.
+- Suite 3 snapshots every part/staff voice flag and every element/note/grace-note `play` state before mutating, then restores them in a `finally` block and asserts zero mismatches — the "non-destructive" guarantee.
+- `setSuitePartState` uses two separate `startCmd()/endCmd()` pairs (visibility+voices first, then `applyTrackMapPlayState` in its own command), mirroring the production plugin's "golden rule #4."
+- Results banner color-codes: green (all pass), amber (skipped), red (any fail).
+- A structured JSON report is written to `VisibilityPresets/Test_Visibility_results.json`.
+
+**Observations worth noting:**
+
+1. **Suite 3 skip guard** — if no score is open, Suite 3 is skipped cleanly, so the suite is runnable standalone.
+2. **FileIO error handler** — `onError` appends to the log; the nonexistent-directory write test relies on `FileIO.write()` returning `false`, which is the documented MuseScore behavior.
+3. **Double-hide test** — intentionally calls `setSuitePartState(false, false)` twice consecutively to verify the mute cache survives the second hide, then un-hides once.
+
+
+---
+
 ## Images
 
 ![MuseScore plugin manager showing Visibility Manager enabled](docs/images/enabled8.png)
