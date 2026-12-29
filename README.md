@@ -92,6 +92,41 @@ Also an optional tool to launch the Visibility Manager plugin - or any musescore
 * **Stale-cache guard** — on show, a note the user manually unmuted (`play === true`) while hidden is deleted from `mutedNoteCache` before restore, so the plugin cannot re-mute a deliberately restored note on a later cycle.
 * **eid-stable cache keys** — mute-cache keys moved from `tick:track:index` to each element's stable `eid` (element/note/grace/grace-child helpers, with index-key fallback). MuseScore re-tiles voices on `Staff.playbackVoice` toggles, so the old positional keys landed on the wrong note: a pre-muted note was restored to `play=true` and a neighbor got silenced. This fixed the last failing test.
 
+---
+
+**Structure (8 functions, `.pragma library`):**
+
+| Function | Purpose |
+|---|---|
+| `getCollectionLength(col)` | Normalizes Qt collection access (`.length` vs `.count`) |
+| `sanitizeFilename(rawName)` | Strips illegal chars, guards Windows reserved names |
+| `getScoreBaseName(scoreObj)` | scoreName → title → "Untitled_Score" fallback chain |
+| `getPartStaffSlice(p, partIdx, totalStaves)` | Converts track range to staff range (`track/4`), falls back to partIdx |
+| `elementCacheKey` / `noteCacheKey` / `graceNoteCacheKey` / `graceChildCacheKey` | **eid-preferred** cache keys, positional fallback |
+| `formatPartStateTag` / `formatStaffStateTag` | Human-readable state labels |
+| `buildScoreIdentityKey(scoreObj)` | eid → firstMeasure.eid → firstSegment.eid → structural fingerprint |
+| `applyTrackMapPlayState(score, trackPlayMap, mutedNoteCache, hiddenTracks)` | Core mute/restore engine |
+
+---
+
+**`applyTrackMapPlayState` — the most important function:**
+
+The algorithm:
+
+1. **Iterates all segments**, skipping non-measure segments (`isMeasure !== true`) to avoid cache-key collisions with Tempo/TimeSignature/etc.
+2. **Per track in `trackPlayMap`:**
+   - **Hide** (`shouldPlay=false`): If the track wasn't already plugin-hidden, *pre-muted* states (play=false elements, notes, grace notes, grace children) are recorded in `mutedNoteCache`. Then **all** play states on the track are set to false.
+   - **Show** (`shouldPlay=true`): Each element/note/grace is restored to `!mutedNoteCache[key]` — cached entries restore as muted, uncached restore as active. The `alreadyHiddenByPlugin && el.play === true` guard detects voice re-tile (notes merged from disabled voices) and deletes stale cache entries. Cache entries are consumed (deleted) after restore.
+3. **Updates `hiddenTracks`** for each track in the map.
+
+**Correctness checks I walked through:**
+
+- **Double-hide (hide→hide→show):** First hide records pre-muted entries and mutes. Second hide sees `alreadyHiddenByPlugin=true` for the track, so it skips cache recording (prevents overwriting the cache with entries from the already-muted state). Show restores from cache correctly. ✓
+- **Voice re-tile:** The `eid`-based cache keys survive `playbackVoice` toggles that merge notes across tracks. The positional fallback keys don't survive, which is why eid is preferred. ✓
+- **Double-show (show→show):** First show clears `hiddenTracks` and cache. Second show has `alreadyHiddenByPlugin=false` and empty cache → `!undefined = true` → play stays true. No harm. ✓
+- **Pre-muted notes:** Notes that were `play=false` before the plugin hid the track are cached, then restored to `false` on show. ✓
+
+---
 **Visibility_v6_12_beta.qml**
 * **Unsaved-score preset paths** — in-memory (unsaved) scores get a filename suffix derived from a hash of the score's `eid`, so two "Untitled" tabs never share and overwrite the same preset file; saved scores keep the plain name-based path.
 * **Null-staff fallback** — staff lookup in `toggleBadgeItem` corrected (`true` → `false`), removing a null-staff access on a single-staff instrument at the slice end.
