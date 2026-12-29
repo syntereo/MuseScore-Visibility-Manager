@@ -125,7 +125,7 @@ MuseScore {
         summaryBanner.color = "#1E293B"
         summaryText.text = "Running..."
 
-        appendLine("=== Visibility Manager Automated Test Suite (v1.8) ===")
+        appendLine("=== Visibility Manager Automated Test Suite (v1.9) ===")
 
         // --------------------------------------------------------------------
         // Suite 1: Shared Logic & Score-Identity Helpers
